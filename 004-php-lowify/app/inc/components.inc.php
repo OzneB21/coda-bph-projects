@@ -7,7 +7,7 @@ function renderArtistList(array $artistData): string {
     return <<<HTML
     <div>
         <img src="$cover" alt="cover">
-        <p>$name</p>
+        <div>$name</div>
     </div>
     HTML;
 }
