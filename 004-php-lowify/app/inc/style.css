@@ -1,0 +1,510 @@
+/* ==========================================================
+   Style inspiré de Deezer
+   Thème sombre, accent violet, cartes, liste de titres, lecteur
+   ========================================================== */
+
+:root {
+    --bg: #121216;
+    --bg-elevated: #1c1c22;
+    --bg-hover: #26262e;
+    --border: #2e2e38;
+    --text: #ffffff;
+    --text-muted: #a2a2ad;
+    --accent: #a238ff;
+    --accent-hover: #b45cff;
+    --accent-soft: rgba(162, 56, 255, 0.16);
+    --pink: #ff0092;
+    --orange: #ff9a00;
+    --green: #00c7f2;
+    --radius-s: 6px;
+    --radius-m: 12px;
+    --radius-pill: 999px;
+    --sidebar-w: 240px;
+    --player-h: 84px;
+    --font: "Deezer Product", "Montserrat", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-padding-bottom: var(--player-h);
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+h1 {
+    font-size: 2.4rem;
+}
+
+h2 {
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+}
+
+h3 {
+    font-size: 1.05rem;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-hover);
+    outline-offset: 2px;
+}
+
+/* ---------- Mise en page ---------- */
+
+.app {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100vh;
+    padding-bottom: var(--player-h);
+}
+
+.sidebar {
+    position: sticky;
+    top: 0;
+    height: calc(100vh - var(--player-h));
+    padding: 24px 12px;
+    background: #0c0c10;
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+}
+
+.sidebar .logo {
+    display: block;
+    padding: 0 12px 24px;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent);
+}
+
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-s);
+    color: var(--text-muted);
+    font-weight: 600;
+    transition: background 0.15s, color 0.15s;
+}
+
+.sidebar nav a:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+}
+
+.sidebar nav a.active {
+    background: var(--accent-soft);
+    color: var(--accent-hover);
+}
+
+.main {
+    padding: 24px 32px 48px;
+    min-width: 0;
+}
+
+section {
+    margin-bottom: 40px;
+}
+
+/* ---------- Barre de recherche ---------- */
+
+.search {
+    width: 100%;
+    max-width: 420px;
+    padding: 12px 20px;
+    background: var(--bg-elevated);
+    border: 2px solid transparent;
+    border-radius: var(--radius-pill);
+    color: var(--text);
+    font: inherit;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.search::placeholder {
+    color: var(--text-muted);
+}
+
+.search:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--bg-hover);
+}
+
+/* ---------- Boutons ---------- */
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+}
+
+.btn:hover {
+    background: var(--accent-hover);
+    color: #fff;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--border);
+    color: var(--text);
+}
+
+.btn-outline:hover {
+    background: var(--bg-hover);
+    border-color: var(--text-muted);
+}
+
+.btn-play {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    font-size: 1.4rem;
+}
+
+/* ---------- Bannière d'en-tête (artiste, album, playlist) ---------- */
+
+.hero {
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+    margin: -24px -32px 32px;
+    padding: 56px 32px 32px;
+    background: linear-gradient(180deg, rgba(162, 56, 255, 0.45) 0%, var(--bg) 100%);
+}
+
+.hero img {
+    width: 220px;
+    height: 220px;
+    object-fit: cover;
+    border-radius: var(--radius-m);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.hero .meta {
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* ---------- Grille de cartes ---------- */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 20px;
+}
+
+.card {
+    padding: 14px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-m);
+    transition: background 0.2s;
+}
+
+.card:hover {
+    background: var(--bg-hover);
+}
+
+.card img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    margin-bottom: 12px;
+    border-radius: var(--radius-s);
+}
+
+.card.artist img {
+    border-radius: 50%;
+}
+
+.card .title {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.card .subtitle {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Liste de titres ---------- */
+
+.tracklist {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tracklist th {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: left;
+}
+
+.tracklist td {
+    padding: 10px 12px;
+    border-bottom: 1px solid transparent;
+    vertical-align: middle;
+}
+
+.tracklist tbody tr {
+    border-radius: var(--radius-s);
+    transition: background 0.15s;
+}
+
+.tracklist tbody tr:hover {
+    background: var(--bg-hover);
+}
+
+.tracklist tr.playing td {
+    color: var(--accent-hover);
+}
+
+.tracklist .num {
+    width: 48px;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.tracklist .duration {
+    width: 80px;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+/* ---------- Étiquettes / filtres ---------- */
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.chip {
+    padding: 8px 18px;
+    background: var(--bg-elevated);
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.chip:hover {
+    background: var(--bg-hover);
+}
+
+.chip.active {
+    background: var(--accent);
+    color: #fff;
+}
+
+/* ---------- Barre de progression ---------- */
+
+.progress {
+    height: 4px;
+    background: var(--border);
+    border-radius: var(--radius-pill);
+    overflow: hidden;
+}
+
+.progress>span {
+    display: block;
+    height: 100%;
+    width: 35%;
+    background: var(--accent);
+}
+
+.progress:hover>span {
+    background: var(--accent-hover);
+}
+
+/* ---------- Lecteur fixe en bas ---------- */
+
+.player {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    align-items: center;
+    gap: 16px;
+    height: var(--player-h);
+    padding: 0 24px;
+    background: #0c0c10;
+    border-top: 1px solid var(--border);
+}
+
+.player .now {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.player .now img {
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-s);
+    object-fit: cover;
+}
+
+.player .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+.player .controls button {
+    background: none;
+    border: 0;
+    color: var(--text-muted);
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.player .controls button:hover {
+    color: var(--text);
+}
+
+.player .controls .btn-play {
+    background: var(--accent);
+    color: #fff;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+
+.player .controls .btn-play:hover {
+    background: var(--accent-hover);
+}
+
+.player .volume {
+    justify-self: end;
+    width: 120px;
+}
+
+/* ---------- Barre de défilement ---------- */
+
+::-webkit-scrollbar {
+    width: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: var(--radius-pill);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+    .app {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: none;
+    }
+
+    .main {
+        padding: 16px;
+    }
+
+    .hero {
+        margin: -16px -16px 24px;
+        padding: 32px 16px 24px;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .hero img {
+        width: 160px;
+        height: 160px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .player {
+        grid-template-columns: 1fr auto;
+        padding: 0 16px;
+    }
+
+    .player .volume {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
