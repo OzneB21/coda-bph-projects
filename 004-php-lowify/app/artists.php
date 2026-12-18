@@ -29,7 +29,7 @@ try {
 
 $artistList = "";
 foreach ($artists as $artist) {
-    $artistList .= renderArtistCard($artist);
+    $artistList .= renderArtistList($artist);
 }
 
 $html = <<<HTML

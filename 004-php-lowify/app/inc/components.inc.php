@@ -1,6 +1,6 @@
 <?php
 
-function renderArtistList(array $artistData): string {
+function renderArtistCard(array $artistData): string {
     $name = $artistData["name"];
     $cover = $artistData["cover"];
 
