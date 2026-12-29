@@ -13,36 +13,94 @@ try {
         "lowifypassword"
     );
 } catch (PDOException $e) {
-    handleError("Impossible de se connecter à la base de données");
+    handleError("Impossible de se connecter à la base de données.");
 }
 
+// artist ID
+$artistId = validateIntInput($_GET["id"]?? null);
+
+if (true === is_null($artistId)) {
+    handleError("ID d'artiste invalide ou mal formatté passé en paramètre.");
+}
+
+// récupération de l'artiste
 $artists = [];
 try {
-    $artists = $db->executeQuery(
-        <<<SQL
-            SELECT *
-            FROM artist
-        SQL);
+    $artists = $db->executeQuery(<<<SQL
+        SELECT *
+        FROM artist
+        WHERE id = :id
+        SQL, ['id' => $artistId]);
 } catch (PDOException $e) {
-    handleError("Erreur lors de la récupération des artistes");
+    handleError($e->getMessage("Impossible de lire l'artiste"));
 }
 
-$artistList = "";
+if (1 !== count($artists)) {
+    handleError('Artiste non trouvé');
+}
+$artist = $artists[0];
+
+// récupération des 5 titres les mieux notés, avec la cover de leur album
+$songs = [];
+try {
+    $songs = $db->executeQuery(<<<SQL
+        SELECT song.id, song.name, song.duration, song.note, album.cover
+        FROM song
+        INNER JOIN album ON album.id = song.album_id
+        WHERE song.artist_id = :id
+        ORDER BY song.note DESC
+        SQL, ['id' => $artistId]);
+} catch (PDOException $e) {
+    handleError("Impossible de lire les titres de l'artiste");
+}
+
+// récupération des albums de l'artiste
+$albums = [];
+try {
+    $albums = $db->executeQuery(<<<SQL
+        SELECT id, name, cover, release_date
+        FROM album
+        WHERE artist_id = :id
+        ORDER BY release_date DESC
+        SQL, ['id' => $artistId]);
+} catch (PDOException $e) {
+    handleError("Impossible de lire les albums de l'artiste");
+}
+
+$artistList ="";
 foreach ($artists as $artist) {
+    $name = $artist["name"];
     $artistList .= renderArtistCard($artist);
 }
+$albumList = "";
+foreach ($albums as $album) {
+    $albumList .= renderAlbumCard($album);
+}
+
+$songList = "";
+foreach ($songs as $song) {
+    $songList .= renderSongCard($song);
+}
+
+$listenerCount = formatListeners($artist["monthly_listeners"]);
 
 $html = <<<HTML
-<div class="">
-    <h1>Artistes</h1>
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-        $artistList
-    </div>
+<div class="container mt-2">
+    <h1> 
+        Artistes
+    </h1>
+    $artistList
+    <p>Nombre d'auditeurs mensuels : $listenerCount</p>
+    $albumList
+    $songList
+
 </div>
 HTML;
 
-echo new HTMLPage("Lowify - Artistes")
-    -> setupNavigationTransition()
-    -> setupTailwind()
-    -> addContent($html)
-    -> render();
+echo new HTMLPage("Lowify - Artiste")
+    ->addHead('<meta charset="utf-8">')
+    ->addHead('<meta name="viewport" content="width=device-width, initial-scale=1">')
+    ->setupNavigationTransition()
+    ->addStylesheet("/deezer.css")
+    ->addContent($html)
+    ->render();
