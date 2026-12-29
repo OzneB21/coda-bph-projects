@@ -19,41 +19,83 @@ try {
 
 $userId = requireLogin();
 
+$playlistId = validateIntInput($_GET["id"] ?? null);
+
 $playlists = [];
 try {
     $playlists = $db->executeQuery(<<<SQL
-        SELECT playlist.id, playlist.name, COUNT(song.id) AS song_count, SUM(song.duration) AS total_duration
+        SELECT id, name
         FROM playlist
-        LEFT JOIN playlist_song ON playlist_song.playlist_id = playlist.id
-        LEFT JOIN song ON song.id = playlist_song.song_id
-        WHERE playlist.user_id = :user_id
-        GROUP BY playlist.id, playlist.name
-        SQL, ["user_id" => $userId]);
+        WHERE id = :id AND user_id = :user_id
+        SQL, ["id" => $playlistId, "user_id" => $userId]);
 } catch (PDOException $e) {
-    handleError("Impossible de lire les playlists.");
+    handleError("Impossible de lire la playlist.");
+}
+if (count($playlists) === 0) {
+    handleError("Playlist non trouvée");
 }
 
-$playlistList = "";
-foreach ($playlists as $playlist) {
-    $id = (int) $playlist["id"];
-    $name = htmlspecialchars($playlist["name"]);
-    $count = (int) $playlist["song_count"];
-    $duration = formatLongDuration((int) $playlist["total_duration"]);
-    $playlistList .= "<p><a href=\"playlist.php?id=$id\">$name</a>, $count titre(s), $duration</p>";
+$songs = [];
+try {
+    $songs = $db->executeQuery(<<<SQL
+        SELECT song.id, song.name, song.duration, song.note, album.cover
+        FROM playlist_song
+        INNER JOIN song ON song.id = playlist_song.song_id
+        INNER JOIN album ON album.id = song.album_id
+        WHERE playlist_song.playlist_id = :id
+        ORDER BY playlist_song.added_at
+        SQL, ["id" => $playlistId]);
+} catch (PDOException $e) {
+    handleError("Impossible de lire les titres.");
 }
+
+$likedIds = [];
+if (array_key_exists("user_id", $_SESSION)) {
+    try {
+        $rows = $db->executeQuery(<<<SQL
+            SELECT song_id
+            FROM song_like
+            WHERE user_id = :user_id
+            SQL, ["user_id" => $_SESSION["user_id"]]);
+        $likedIds = array_column($rows, "song_id");
+    } catch (PDOException $e) {
+        handleError("Impossible de lire les likes.");
+    }
+}
+
+$songList = "";
+$total = 0;
+foreach ($songs as $song) {
+    $songId = (int) $song["id"];
+    $total += $song["duration"];
+    $actions = renderSongActions($songId, in_array($songId, $likedIds));
+    $actions .= <<<HTML
+    <form action="remove_from_playlist.php" method="post">
+        <input type="hidden" name="playlist_id" value="$playlistId">
+        <input type="hidden" name="song_id" value="$songId">
+        <button>Retirer</button>
+    </form>
+    HTML;
+    $songList .= renderSongCard($song, $actions);
+}
+
+$name = htmlspecialchars($playlists[0]["name"]);
+$count = count($songs);
+$duration = formatLongDuration($total);
 
 $html = <<<HTML
 <div class="container mt-2">
-    <h1>Mes playlists</h1>
-    $playlistList
-    <form action="create_playlist.php" method="post">
-        <input type="text" name="name" maxlength="255" placeholder="Nom de la playlist" required>
-        <button>Créer</button>
+    <h1>$name</h1>
+    <p>$count titre(s), $duration</p>
+    $songList
+    <form action="delete_playlist.php" method="post">
+        <input type="hidden" name="playlist_id" value="$playlistId">
+        <button>Supprimer la playlist</button>
     </form>
 </div>
 HTML;
 
-echo (new HTMLPage("Lowify - Playlists"))
+echo (new HTMLPage("Lowify - Playlist"))
     ->addHead('<meta charset="utf-8">')
     ->addHead('<meta name="viewport" content="width=device-width, initial-scale=1">')
     ->setupNavigationTransition()
