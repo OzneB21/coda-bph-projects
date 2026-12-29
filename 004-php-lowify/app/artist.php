@@ -69,41 +69,60 @@ try {
     handleError("Impossible de lire les albums de l'artiste");
 }
 
-$likedId = 
+$likedIds = [];
+if (array_key_exists("user_id", $_SESSION)) {
+    try {
+        $rows = $db->executeQuery(<<<SQL
+            SELECT song_id
+            FROM song_like
+            WHERE user_id = :user_id
+            SQL, ["user_id" => $_SESSION["user_id"]]);
+        $likedIds = array_column($rows, "song_id");
+    } catch (PDOException $e) {
+        handleError("Impossible de lire les likes.");
+    }
+}
+
 $artistList ="";
 foreach ($artists as $artist) {
     $name = $artist["name"];
     $artistList .= renderArtistCard($artist);
 }
+$songList = "";
+foreach ($songs as $song) {
+    $liked = in_array($song["id"], $likedIds);
+    $songList .= renderSongCard($song, renderSongActions($song["id"], $liked));
+}
+
 $albumList = "";
 foreach ($albums as $album) {
     $albumList .= renderAlbumCard($album);
 }
 
-$songList = "";
-foreach ($songs as $song) {
-    $songList .= renderSongCard($song);
-}
-
+$name = htmlspecialchars($artist["name"]);
+$cover = htmlspecialchars($artist["cover"]);
+$biography = htmlspecialchars($artist["biography"]);
 $listenerCount = formatListeners($artist["monthly_listeners"]);
 
 $html = <<<HTML
 <div class="container mt-2">
-    <h1> 
-        Artistes
-    </h1>
-    $artistList
+    <a href="artists.php">Retour aux artistes</a>
+    <h1>$name</h1>
+    <img src="$cover" alt="$name">
+    <p>$biography</p>
     <p>Nombre d'auditeurs mensuels : $listenerCount</p>
-    $albumList
+    <h2>Top titres</h2>
     $songList
-
+    <h2>Albums</h2>
+    $albumList
 </div>
 HTML;
 
-echo new HTMLPage("Lowify - Artiste")
+echo (new HTMLPage("Lowify - Artiste"))
     ->addHead('<meta charset="utf-8">')
     ->addHead('<meta name="viewport" content="width=device-width, initial-scale=1">')
     ->setupNavigationTransition()
     ->addStylesheet("/deezer.css")
+    ->addContent(renderNav())
     ->addContent($html)
     ->render();
