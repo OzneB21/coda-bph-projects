@@ -1,4 +1,5 @@
 <?php
+session_start();
 
 require_once "inc/page.inc.php";
 require_once "inc/database.inc.php";
@@ -49,6 +50,7 @@ try {
         INNER JOIN album ON album.id = song.album_id
         WHERE song.artist_id = :id
         ORDER BY song.note DESC
+        LIMIT 5
         SQL, ['id' => $artistId]);
 } catch (PDOException $e) {
     handleError("Impossible de lire les titres de l'artiste");
@@ -67,6 +69,7 @@ try {
     handleError("Impossible de lire les albums de l'artiste");
 }
 
+$likedId = 
 $artistList ="";
 foreach ($artists as $artist) {
     $name = $artist["name"];

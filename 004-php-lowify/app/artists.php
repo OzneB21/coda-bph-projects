@@ -1,4 +1,5 @@
 <?php
+session_start();
 
 require_once  "inc/page.inc.php";
 require_once  "inc/database.inc.php";
@@ -46,6 +47,6 @@ echo new HTMLPage("Lowify - Artistes")
     ->addHead('<meta name="viewport" content="width=device-width, initial-scale=1">')
     ->setupNavigationTransition()
     ->addStylesheet("deezer.css")
-    ->addContent($html)
     ->addContent(renderNav())
+    ->addContent($html)
     ->render();
