@@ -17,31 +17,27 @@ try {
     handleError("Impossible de se connecter à la base de données.");
 }
 
-// artist ID
-$artistId = validateIntInput($_GET["id"]?? null);
-
-if (true === is_null($artistId)) {
-    handleError("ID d'artiste invalide ou mal formatté passé en paramètre.");
+$artistId = validateIntInput($_GET["id"] ?? null);
+if ($artistId === null) {
+    handleError("ID d'artiste invalide.");
 }
 
-// récupération de l'artiste
 $artists = [];
 try {
     $artists = $db->executeQuery(<<<SQL
         SELECT *
         FROM artist
         WHERE id = :id
-        SQL, ['id' => $artistId]);
+        SQL, ["id" => $artistId]);
 } catch (PDOException $e) {
-    handleError($e->getMessage("Impossible de lire l'artiste"));
+    handleError("Impossible de lire l'artiste.");
 }
 
-if (1 !== count($artists)) {
-    handleError('Artiste non trouvé');
+if (count($artists) === 0) {
+    handleError("Artiste non trouvé");
 }
 $artist = $artists[0];
 
-// récupération des 5 titres les mieux notés, avec la cover de leur album
 $songs = [];
 try {
     $songs = $db->executeQuery(<<<SQL
@@ -51,12 +47,11 @@ try {
         WHERE song.artist_id = :id
         ORDER BY song.note DESC
         LIMIT 5
-        SQL, ['id' => $artistId]);
+        SQL, ["id" => $artistId]);
 } catch (PDOException $e) {
-    handleError("Impossible de lire les titres de l'artiste");
+    handleError("Impossible de lire les titres de l'artiste.");
 }
 
-// récupération des albums de l'artiste
 $albums = [];
 try {
     $albums = $db->executeQuery(<<<SQL
@@ -64,9 +59,9 @@ try {
         FROM album
         WHERE artist_id = :id
         ORDER BY release_date DESC
-        SQL, ['id' => $artistId]);
+        SQL, ["id" => $artistId]);
 } catch (PDOException $e) {
-    handleError("Impossible de lire les albums de l'artiste");
+    handleError("Impossible de lire les albums de l'artiste.");
 }
 
 $likedIds = [];
@@ -79,15 +74,10 @@ if (array_key_exists("user_id", $_SESSION)) {
             SQL, ["user_id" => $_SESSION["user_id"]]);
         $likedIds = array_column($rows, "song_id");
     } catch (PDOException $e) {
-        handleError("Impossible d'afficherles likes.");
+        handleError("Impossible de lire les likes.");
     }
 }
 
-$artistList ="";
-foreach ($artists as $artist) {
-    $name = $artist["name"];
-    $artistList .= renderArtistCard($artist);
-}
 $songList = "";
 foreach ($songs as $song) {
     $liked = in_array($song["id"], $likedIds);
