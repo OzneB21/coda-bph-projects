@@ -79,7 +79,7 @@ if (array_key_exists("user_id", $_SESSION)) {
             SQL, ["user_id" => $_SESSION["user_id"]]);
         $likedIds = array_column($rows, "song_id");
     } catch (PDOException $e) {
-        handleError("Impossible de lire les likes.");
+        handleError("Impossible d'afficherles likes.");
     }
 }
 
