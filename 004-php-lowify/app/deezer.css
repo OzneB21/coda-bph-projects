@@ -119,3 +119,8 @@ button {
 button:hover {
     background: #8a22e8;
 }
+
+.container>div {
+    align-self: stretch;
+    min-height: 260px;
+}
