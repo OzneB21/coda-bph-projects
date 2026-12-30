@@ -9,7 +9,7 @@ function renderArtistCard(array $artistData): string {
 
     return <<<HTML
     <div>
-        <img src="$cover" alt="$name">
+        <a href="artist.php?id=$id"><img src="$cover" alt="$name"></a>
         <div>
             <a href="artist.php?id=$id">$name</a>
         </div>
@@ -24,8 +24,8 @@ function renderAlbumCard(array $albumData): string {
     $year = date("Y", strtotime($albumData["release_date"]));
 
     return <<<HTML
-    <div>
-        <img src="$cover" alt="$name">
+    <div style="--cover: url('$cover')">
+        <a href="album.php?id=$id"><img src="$cover" alt="$name"></a>
         <div>
             <a href="album.php?id=$id">$name</a>
         </div>
@@ -39,10 +39,11 @@ function renderSongCard(array $songData, string $actions = ""): string {
     $cover = htmlspecialchars($songData["cover"]);
     $duration = formatDuration($songData["duration"]);
     $note = htmlspecialchars($songData["note"]);
+    $albumId = (int) $songData["album_id"];
 
     return <<<HTML
-    <div>
-        <img src="$cover" alt="$name">
+    <div style="--cover: url('$cover')">
+        <a href="album.php?id=$albumId"><img src="$cover" alt="$name"></a>
         <div>Titre : $name</div>
         <div>Durée : $duration</div>
         <div>Note : $note</div>

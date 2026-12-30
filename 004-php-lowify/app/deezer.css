@@ -124,3 +124,13 @@ button:hover {
     align-self: stretch;
     min-height: 260px;
 }
+
+.container>div:hover::before {
+    content: "";
+    position: fixed;
+    inset: -60px;
+    z-index: -1;
+    background: var(--cover, none) center / cover;
+    filter: blur(40px) brightness(0.5);
+    pointer-events: none;
+}
