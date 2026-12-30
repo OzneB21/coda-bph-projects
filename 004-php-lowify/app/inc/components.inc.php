@@ -8,7 +8,7 @@ function renderArtistCard(array $artistData): string {
     $cover = htmlspecialchars($artistData["cover"]);
 
     return <<<HTML
-    <div>
+    <div style="--cover: url('$cover')">
         <a href="artist.php?id=$id"><img src="$cover" alt="$name"></a>
         <div>
             <a href="artist.php?id=$id">$name</a>
