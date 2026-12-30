@@ -150,3 +150,14 @@ button:hover {
     background: #a238ff;
     color: white;
 }
+
+nav a.home {
+    padding: 8px 16px;
+    background: #a238ff;
+    border-radius: 20px;
+}
+
+nav a.home:hover {
+    background: #8a22e8;
+    color: white;
+}

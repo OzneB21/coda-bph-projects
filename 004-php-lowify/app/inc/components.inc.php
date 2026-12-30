@@ -67,7 +67,7 @@ function renderNav(): string {
         <a href="register.php">Inscription</a>
         HTML;
     }
-    return "<nav><a href=\"index.php\">Lowify</a> $links</nav>";
+    return "<nav><a href=\"index.php\">Lowify</a> <a class=\"home\" href=\"index.php\">Accueil</a> $links</nav>";
 }
 
 function renderSongActions(int $songId, bool $liked): string {
